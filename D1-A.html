@@ -1,0 +1,1187 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="D1-A">
+  <title>D1-A — Unités 1 &amp; 2</title>
+  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' rx='38' fill='%230d1b4b'/%3E%3Ctext x='90' y='88' font-size='56' font-weight='bold' text-anchor='middle' font-family='sans-serif' fill='%23f0c040'%3ED1-A%3C/text%3E%3Ctext x='90' y='128' font-size='20' text-anchor='middle' font-family='sans-serif' fill='rgba(255,255,255,0.65)'%3EUnités 1+2%3C/text%3E%3C/svg%3E">
+
+  <style>
+    :root {
+      --bg:       #0d1b4b;
+      --surface:  #162060;
+      --card:     #1e2e7a;
+      --accent1:  #5b9cf6;
+      --accent2:  #f0c040;
+      --correct:  #2ecc71;
+      --wrong:    #e74c3c;
+      --text:     #e8eeff;
+      --muted:    #7a90c0;
+      --border:   #2a3e90;
+      --radius:   14px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+    html, body {
+      height: 100%;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    }
+
+    body {
+      display: flex;
+      flex-direction: column;
+      min-height: 100dvh;
+    }
+
+    /* ── COVER SCREEN ───────────────────────────────────────── */
+    .cover {
+      position: fixed;
+      inset: 0;
+      background: var(--bg);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 32px 28px 48px;
+      text-align: center;
+      z-index: 200;
+      gap: 0;
+    }
+    .cover.hidden { display: none; }
+
+    .cover-badge {
+      width: 110px;
+      height: 110px;
+      border-radius: 26px;
+      background: var(--card);
+      border: 2px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 28px;
+    }
+    .cover-badge-code {
+      font-size: 38px;
+      font-weight: 900;
+      color: var(--accent2);
+      line-height: 1;
+    }
+    .cover-badge-sub {
+      font-size: 11px;
+      color: var(--muted);
+      margin-top: 4px;
+      font-weight: 600;
+    }
+
+    .cover-title {
+      font-size: 28px;
+      font-weight: 900;
+      color: var(--text);
+      margin-bottom: 6px;
+    }
+    .cover-dossier {
+      font-size: 13px;
+      color: var(--accent1);
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      margin-bottom: 28px;
+    }
+
+    .cover-topics {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px 20px;
+      width: 100%;
+      max-width: 360px;
+      margin-bottom: 32px;
+      text-align: left;
+    }
+    .cover-topics-title {
+      font-size: 11px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      color: var(--muted);
+      margin-bottom: 12px;
+    }
+    .cover-topic-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 6px 0;
+      border-bottom: 1px solid var(--border);
+      font-size: 13px;
+      line-height: 1.45;
+    }
+    .cover-topic-item:last-child { border-bottom: none; }
+    .cover-topic-unit {
+      background: var(--card);
+      color: var(--accent2);
+      font-size: 10px;
+      font-weight: 800;
+      padding: 2px 7px;
+      border-radius: 10px;
+      white-space: nowrap;
+      margin-top: 1px;
+      flex-shrink: 0;
+    }
+    .cover-topic-text { color: var(--text); }
+    .cover-topic-text em { color: var(--muted); font-style: normal; font-size: 12px; }
+
+    .cover-stats {
+      display: flex;
+      gap: 14px;
+      margin-bottom: 32px;
+    }
+    .cover-stat {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 18px;
+      text-align: center;
+    }
+    .cover-stat-num { font-size: 22px; font-weight: 900; color: var(--accent1); }
+    .cover-stat-lbl { font-size: 11px; color: var(--muted); margin-top: 2px; }
+
+    .btn-commencer {
+      width: 100%;
+      max-width: 360px;
+      background: linear-gradient(135deg, var(--accent1), #3a7bd5);
+      color: #fff;
+      border: none;
+      padding: 18px;
+      border-radius: var(--radius);
+      font-size: 18px;
+      font-weight: 800;
+      cursor: pointer;
+      letter-spacing: 0.3px;
+    }
+    .btn-commencer:active { opacity: 0.85; }
+
+    /* ── HEADER ─────────────────────────────────────────────── */
+    .header {
+      background: var(--surface);
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid var(--border);
+      flex-shrink: 0;
+      position: sticky;
+      top: 0;
+      z-index: 50;
+    }
+    .header-left { display: flex; flex-direction: column; gap: 2px; }
+    .header-title { font-size: 17px; font-weight: 800; color: var(--accent2); }
+    .header-sub { font-size: 11px; color: var(--muted); }
+
+    .btn-restart {
+      background: var(--card);
+      border: 1px solid var(--border);
+      color: var(--accent1);
+      padding: 8px 14px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .btn-restart:active { opacity: 0.75; }
+
+    /* ── TABS ───────────────────────────────────────────────── */
+    .tabs {
+      display: flex;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      flex-shrink: 0;
+    }
+    .tab-btn {
+      flex: 1;
+      padding: 11px 8px;
+      background: none;
+      border: none;
+      border-bottom: 3px solid transparent;
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .tab-btn.active { color: var(--accent1); border-bottom-color: var(--accent1); }
+
+    /* ── TAB CONTENT ────────────────────────────────────────── */
+    .tab-pane { display: none; flex: 1; overflow-y: auto; flex-direction: column; }
+    .tab-pane.active { display: flex; }
+
+    /* ── QUIZ ───────────────────────────────────────────────── */
+    .quiz-wrap {
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      flex: 1;
+      gap: 0;
+    }
+
+    /* Progress */
+    .progress-row {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+    .progress-track {
+      background: var(--card);
+      border-radius: 4px;
+      height: 6px;
+      overflow: hidden;
+      margin-bottom: 18px;
+    }
+    .progress-fill {
+      background: linear-gradient(90deg, var(--accent1), var(--accent2));
+      height: 100%;
+      border-radius: 4px;
+      transition: width 0.4s ease;
+    }
+
+    /* Topic tag */
+    .topic-tag {
+      display: inline-block;
+      background: var(--card);
+      border: 1px solid var(--border);
+      color: var(--accent2);
+      font-size: 10px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      padding: 4px 10px;
+      border-radius: 20px;
+      margin-bottom: 12px;
+    }
+
+    /* Question */
+    .question-text {
+      font-size: 21px;
+      font-weight: 700;
+      line-height: 1.4;
+      margin-bottom: 7px;
+    }
+    .question-tr {
+      font-size: 13px;
+      color: var(--muted);
+      font-style: italic;
+      margin-bottom: 22px;
+    }
+
+    /* Options */
+    .options { display: flex; flex-direction: column; gap: 10px; margin-bottom: 16px; }
+
+    .opt-btn {
+      background: var(--card);
+      border: 2px solid var(--border);
+      color: var(--text);
+      padding: 15px 18px;
+      border-radius: var(--radius);
+      font-size: 17px;
+      font-weight: 600;
+      text-align: left;
+      cursor: pointer;
+      transition: border-color 0.15s, background 0.15s;
+      width: 100%;
+    }
+    .opt-btn:not(:disabled):active { transform: scale(0.98); }
+    .opt-btn:disabled { cursor: default; }
+    .opt-btn.correct {
+      background: rgba(46,204,113,0.18);
+      border-color: var(--correct);
+      color: var(--correct);
+    }
+    .opt-btn.wrong {
+      background: rgba(231,76,60,0.18);
+      border-color: var(--wrong);
+      color: var(--wrong);
+    }
+
+    /* Feedback */
+    .feedback {
+      display: none;
+      border-radius: var(--radius);
+      padding: 13px 15px;
+      margin-bottom: 14px;
+    }
+    .feedback.correct { background: rgba(46,204,113,0.13); border: 1px solid var(--correct); }
+    .feedback.wrong   { background: rgba(231,76,60,0.13);  border: 1px solid var(--wrong); }
+    .fb-head {
+      font-size: 15px;
+      font-weight: 700;
+      margin-bottom: 5px;
+    }
+    .feedback.correct .fb-head { color: var(--correct); }
+    .feedback.wrong   .fb-head { color: var(--wrong); }
+    .fb-body { font-size: 13px; line-height: 1.55; color: var(--text); opacity: 0.88; }
+
+    /* Next button */
+    .btn-next {
+      display: none;
+      width: 100%;
+      background: var(--accent1);
+      color: #fff;
+      border: none;
+      padding: 15px;
+      border-radius: var(--radius);
+      font-size: 16px;
+      font-weight: 700;
+      cursor: pointer;
+      margin-top: auto;
+    }
+    .btn-next:active { opacity: 0.85; }
+
+    /* ── SCORE SCREEN ───────────────────────────────────────── */
+    .score-screen {
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 40px 24px;
+      text-align: center;
+      flex: 1;
+    }
+    .score-ring {
+      width: 148px;
+      height: 148px;
+      border-radius: 50%;
+      border: 5px solid var(--accent2);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 20px;
+    }
+    .score-num { font-size: 52px; font-weight: 900; color: var(--accent2); line-height: 1; }
+    .score-den { font-size: 15px; color: var(--muted); margin-top: 2px; }
+    .score-pct { font-size: 26px; font-weight: 700; margin-bottom: 8px; }
+    .score-msg { font-size: 15px; color: var(--muted); margin-bottom: 36px; line-height: 1.5; }
+    .btn-new-session {
+      background: var(--accent2);
+      color: var(--bg);
+      border: none;
+      padding: 16px 44px;
+      border-radius: var(--radius);
+      font-size: 17px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .btn-new-session:active { opacity: 0.85; }
+
+    /* ── GRAMMAR TAB ────────────────────────────────────────── */
+    .grammar-wrap { padding: 16px 16px 32px; }
+
+    .g-section { margin-bottom: 28px; }
+
+    .g-title {
+      font-size: 17px;
+      font-weight: 800;
+      color: var(--accent2);
+      padding-bottom: 7px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 4px;
+    }
+    .g-subtitle {
+      font-size: 12px;
+      color: var(--muted);
+      font-style: italic;
+      margin-bottom: 12px;
+    }
+
+    .g-rule {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 12px 14px;
+      margin-bottom: 9px;
+      font-size: 13px;
+      line-height: 1.65;
+    }
+    .g-rule strong { color: var(--accent1); }
+    .g-rule em { color: var(--accent2); font-style: normal; font-weight: 600; }
+    .g-rule .ex { color: var(--muted); font-style: italic; font-size: 12px; display: block; margin-top: 4px; }
+
+    .g-alert {
+      background: rgba(240,192,64,0.12);
+      border: 1px solid rgba(240,192,64,0.5);
+      border-radius: 10px;
+      padding: 10px 13px;
+      font-size: 13px;
+      margin-top: 8px;
+      color: var(--text);
+      line-height: 1.5;
+    }
+    .g-alert::before { content: "⚠️ "; }
+
+    table.conj {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+      margin-bottom: 8px;
+    }
+    table.conj th {
+      background: var(--surface);
+      color: var(--accent1);
+      padding: 7px 10px;
+      text-align: left;
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+    table.conj td {
+      padding: 8px 10px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+    }
+    table.conj tr:last-child td { border-bottom: none; }
+    table.conj td:first-child { color: var(--muted); width: 28%; }
+    table.conj td.f { font-weight: 700; color: var(--accent2); width: 28%; }
+    table.conj td.e { color: var(--muted); font-style: italic; font-size: 12px; }
+
+    table.conj th:first-child { width: 28%; }
+
+    /* Wide table for 4 columns */
+    table.conj.wide td:first-child { width: 18%; }
+    table.conj.wide th:first-child { width: 18%; }
+    table.conj.wide td.f { width: 27%; }
+    table.conj.wide th { font-size: 10px; }
+  </style>
+</head>
+<body>
+
+<!-- ── COVER ───────────────────────────────────────────────────── -->
+<div id="cover" class="cover">
+
+  <div class="cover-badge">
+    <div class="cover-badge-code">D1-A</div>
+    <div class="cover-badge-sub">Dossier 1</div>
+  </div>
+
+  <div class="cover-title">Unités 1 &amp; 2</div>
+  <div class="cover-dossier">Objectif Diplomatie · A1/A2</div>
+
+  <div class="cover-topics">
+    <div class="cover-topics-title">Grammaire couverte</div>
+
+    <div class="cover-topic-item">
+      <span class="cover-topic-unit">U1</span>
+      <span class="cover-topic-text">
+        Être · Avoir · S'appeler<br>
+        <em>Articles définis et indéfinis</em>
+      </span>
+    </div>
+    <div class="cover-topic-item">
+      <span class="cover-topic-unit">U1</span>
+      <span class="cover-topic-text">
+        C'est / Ce sont<br>
+        <em>Présentatifs et identification</em>
+      </span>
+    </div>
+    <div class="cover-topic-item">
+      <span class="cover-topic-unit">U2</span>
+      <span class="cover-topic-text">
+        L'interrogation<br>
+        <em>Où · Quand · Comment · Qui · Qu'est-ce que…</em>
+      </span>
+    </div>
+    <div class="cover-topic-item">
+      <span class="cover-topic-unit">U2</span>
+      <span class="cover-topic-text">
+        Faire · Venir · Connaître<br>
+        <em>Verbes irréguliers au présent</em>
+      </span>
+    </div>
+    <div class="cover-topic-item">
+      <span class="cover-topic-unit">U2</span>
+      <span class="cover-topic-text">
+        Féminin des nationalités<br>
+        <em>Règles et exceptions</em>
+      </span>
+    </div>
+  </div>
+
+  <div class="cover-stats">
+    <div class="cover-stat">
+      <div class="cover-stat-num">65</div>
+      <div class="cover-stat-lbl">questions</div>
+    </div>
+    <div class="cover-stat">
+      <div class="cover-stat-num">10</div>
+      <div class="cover-stat-lbl">par session</div>
+    </div>
+    <div class="cover-stat">
+      <div class="cover-stat-num">∞</div>
+      <div class="cover-stat-lbl">aléatoires</div>
+    </div>
+  </div>
+
+  <button class="btn-commencer" onclick="commencer()">Commencer →</button>
+
+</div>
+
+<!-- ── HEADER ─────────────────────────────────────────────────── -->
+<header class="header">
+  <div class="header-left">
+    <div class="header-title">D1-A · Unités 1 &amp; 2</div>
+    <div class="header-sub">Objectif Diplomatie — Dossier 1</div>
+  </div>
+  <button class="btn-restart" onclick="restart()">↺ Recommencer</button>
+</header>
+
+<!-- ── TABS ───────────────────────────────────────────────────── -->
+<nav class="tabs">
+  <button class="tab-btn active" id="tab-btn-quiz"    onclick="switchTab('quiz')">📝 Exercices</button>
+  <button class="tab-btn"        id="tab-btn-grammar" onclick="switchTab('grammar')">📖 Grammaire</button>
+</nav>
+
+<!-- ════════════════════════════════════════════════════════════
+     QUIZ TAB
+════════════════════════════════════════════════════════════ -->
+<div id="pane-quiz" class="tab-pane active">
+
+  <!-- SCORE SCREEN -->
+  <div id="score-screen" class="score-screen">
+    <div class="score-ring">
+      <div class="score-num" id="sc-num">0</div>
+      <div class="score-den">/ 10</div>
+    </div>
+    <div class="score-pct" id="sc-pct"></div>
+    <div class="score-msg" id="sc-msg"></div>
+    <button class="btn-new-session" onclick="restart()">↺ Nouvelle session</button>
+  </div>
+
+  <!-- QUIZ SCREEN -->
+  <div id="quiz-screen" class="quiz-wrap">
+
+    <div>
+      <div class="progress-row">
+        <span id="prog-text">Question 1 / 10</span>
+        <span id="score-live">Score : 0</span>
+      </div>
+      <div class="progress-track">
+        <div class="progress-fill" id="prog-fill" style="width:0%"></div>
+      </div>
+    </div>
+
+    <div class="topic-tag" id="topic-tag">—</div>
+    <div class="question-text" id="q-text"></div>
+    <div class="question-tr"   id="q-tr"></div>
+
+    <div class="options" id="options"></div>
+
+    <div class="feedback" id="feedback">
+      <div class="fb-head" id="fb-head"></div>
+      <div class="fb-body" id="fb-body"></div>
+    </div>
+
+    <button class="btn-next" id="btn-next" onclick="nextQuestion()"></button>
+
+  </div>
+</div>
+
+<!-- ════════════════════════════════════════════════════════════
+     GRAMMAR TAB
+════════════════════════════════════════════════════════════ -->
+<div id="pane-grammar" class="tab-pane">
+  <div class="grammar-wrap">
+
+    <!-- 1. ÊTRE -->
+    <div class="g-section">
+      <div class="g-title">1. Être &nbsp;<span style="font-weight:400;font-size:13px;color:var(--muted)">(ser / estar)</span></div>
+      <div class="g-subtitle">Verbe irrégulier — présent de l'indicatif</div>
+      <table class="conj">
+        <tr><td>Je</td><td class="f">suis</td><td class="e">Je suis diplomate.</td></tr>
+        <tr><td>Tu</td><td class="f">es</td><td class="e">Tu es français ?</td></tr>
+        <tr><td>Il / Elle / On</td><td class="f">est</td><td class="e">Elle est attachée.</td></tr>
+        <tr><td>Nous</td><td class="f">sommes</td><td class="e">Nous sommes en réunion.</td></tr>
+        <tr><td>Vous</td><td class="f">êtes</td><td class="e">Vous êtes Madame Dupont ?</td></tr>
+        <tr><td>Ils / Elles</td><td class="f">sont</td><td class="e">Ils sont délégués.</td></tr>
+      </table>
+      <div class="g-alert">Après <strong>être + profession</strong> → pas d'article : <em>Elle est journaliste.</em> ≠ <em>C'est une journaliste.</em></div>
+    </div>
+
+    <!-- 2. AVOIR -->
+    <div class="g-section">
+      <div class="g-title">2. Avoir &nbsp;<span style="font-weight:400;font-size:13px;color:var(--muted)">(tener)</span></div>
+      <div class="g-subtitle">Verbe irrégulier — présent de l'indicatif</div>
+      <table class="conj">
+        <tr><td>J'</td><td class="f">ai</td><td class="e">J'ai un badge.</td></tr>
+        <tr><td>Tu</td><td class="f">as</td><td class="e">Tu as une pièce d'identité ?</td></tr>
+        <tr><td>Il / Elle / On</td><td class="f">a</td><td class="e">Il a un passeport.</td></tr>
+        <tr><td>Nous</td><td class="f">avons</td><td class="e">Nous avons une réunion.</td></tr>
+        <tr><td>Vous</td><td class="f">avez</td><td class="e">Vous avez rendez-vous ?</td></tr>
+        <tr><td>Ils / Elles</td><td class="f">ont</td><td class="e">Elles ont des collègues.</td></tr>
+      </table>
+    </div>
+
+    <!-- 3. S'APPELER -->
+    <div class="g-section">
+      <div class="g-title">3. S'appeler &nbsp;<span style="font-weight:400;font-size:13px;color:var(--muted)">(llamarse)</span></div>
+      <div class="g-subtitle">Verbe pronominal — attention au doublement du L !</div>
+      <table class="conj">
+        <tr><td>Je</td><td class="f">m'appelle</td><td class="e">Je m'appelle Paul.</td></tr>
+        <tr><td>Tu</td><td class="f">t'appelles</td><td class="e">Tu t'appelles comment ?</td></tr>
+        <tr><td>Il / Elle / On</td><td class="f">s'appelle</td><td class="e">Il s'appelle Luc.</td></tr>
+        <tr><td>Nous</td><td class="f">nous appelons</td><td class="e">Nous nous appelons…</td></tr>
+        <tr><td>Vous</td><td class="f">vous appelez</td><td class="e">Vous vous appelez ?</td></tr>
+        <tr><td>Ils / Elles</td><td class="f">s'appellent</td><td class="e">Ils s'appellent…</td></tr>
+      </table>
+      <div class="g-alert">Le L se double à je / tu / il / ils : <em>app<strong>ell</strong>e</em>. Mais : <em>nous appel<strong>ons</strong></em>, <em>vous appel<strong>ez</strong></em>.</div>
+    </div>
+
+    <!-- 4. ARTICLES -->
+    <div class="g-section">
+      <div class="g-title">4. Les articles &nbsp;<span style="font-weight:400;font-size:13px;color:var(--muted)">(los artículos)</span></div>
+      <div class="g-subtitle">Définis (le/la/l'/les) vs. Indéfinis (un/une/des)</div>
+      <div class="g-rule">
+        <strong>Articles indéfinis</strong> — pour introduire qqch. de non spécifique ou pour la 1ère fois<br>
+        <em>un</em> (masc.) &nbsp;·&nbsp; <em>une</em> (fém.) &nbsp;·&nbsp; <em>des</em> (pluriel)
+        <span class="ex">un diplomate, une conférence, des délégués</span>
+      </div>
+      <div class="g-rule">
+        <strong>Articles définis</strong> — pour qqch. de connu, unique ou spécifique<br>
+        <em>le</em> (masc.) &nbsp;·&nbsp; <em>la</em> (fém.) &nbsp;·&nbsp; <em>l'</em> (devant voyelle/H muet) &nbsp;·&nbsp; <em>les</em> (pluriel)
+        <span class="ex">le directeur, la salle, l'ambassade, les délégués</span>
+      </div>
+      <div class="g-alert">Devant voyelle ou H muet → <strong>l'</strong> : <em>l'Union européenne, l'hôtel, l'attaché.</em></div>
+    </div>
+
+    <!-- 5. C'EST / CE SONT -->
+    <div class="g-section">
+      <div class="g-title">5. C'est / Ce sont &nbsp;<span style="font-weight:400;font-size:13px;color:var(--muted)">(es / son)</span></div>
+      <div class="g-rule">
+        <strong>C'est</strong> + article + nom <u>singulier</u>
+        <span class="ex">C'est un agent d'accueil. &nbsp;/&nbsp; C'est la directrice.</span>
+      </div>
+      <div class="g-rule">
+        <strong>Ce sont</strong> + article + nom <u>pluriel</u>
+        <span class="ex">Ce sont des fonctionnaires. &nbsp;/&nbsp; Ce sont les délégués.</span>
+      </div>
+      <div class="g-alert"><em>Il est journaliste</em> (profession, sans article) ≠ <em>C'est un journaliste</em> (avec article). Avec «c'est», l'article est <strong>toujours obligatoire</strong>.</div>
+    </div>
+
+    <!-- 6. INTERROGATION -->
+    <div class="g-section">
+      <div class="g-title">6. L'interrogation &nbsp;<span style="font-weight:400;font-size:13px;color:var(--muted)">(interrogación)</span></div>
+      <div class="g-subtitle">Les mots interrogatifs principaux</div>
+      <table class="conj">
+        <tr><th>Mot</th><th>Sens</th><th>Exemple</th></tr>
+        <tr><td><em style="color:var(--accent2);font-style:normal;font-weight:700">Où</em></td><td class="e">lugar</td><td class="e">Où habitez-vous ?</td></tr>
+        <tr><td><em style="color:var(--accent2);font-style:normal;font-weight:700">D'où</em></td><td class="e">origen</td><td class="e">D'où venez-vous ?</td></tr>
+        <tr><td><em style="color:var(--accent2);font-style:normal;font-weight:700">Quand</em></td><td class="e">tiempo</td><td class="e">Quand arrivez-vous ?</td></tr>
+        <tr><td><em style="color:var(--accent2);font-style:normal;font-weight:700">Comment</em></td><td class="e">modo / nombre</td><td class="e">Comment vous appelez-vous ?</td></tr>
+        <tr><td><em style="color:var(--accent2);font-style:normal;font-weight:700">Qui</em></td><td class="e">persona</td><td class="e">Qui est le directeur ?</td></tr>
+        <tr><td><em style="color:var(--accent2);font-style:normal;font-weight:700">Qu'est-ce que</em></td><td class="e">cosa (objeto)</td><td class="e">Qu'est-ce que vous faites ?</td></tr>
+        <tr><td><em style="color:var(--accent2);font-style:normal;font-weight:700">Qu'est-ce qui</em></td><td class="e">cosa (sujeto)</td><td class="e">Qu'est-ce qui se passe ?</td></tr>
+        <tr><td><em style="color:var(--accent2);font-style:normal;font-weight:700">Est-ce que</em></td><td class="e">sí / no</td><td class="e">Est-ce que vous parlez français ?</td></tr>
+      </table>
+    </div>
+
+    <!-- 7. FAIRE / VENIR / CONNAÎTRE -->
+    <div class="g-section">
+      <div class="g-title">7. Faire / Venir / Connaître</div>
+      <div class="g-subtitle">Verbes irréguliers — présent de l'indicatif</div>
+      <table class="conj wide">
+        <tr><th>Sujet</th><th>Faire (hacer)</th><th>Venir (venir)</th><th>Connaître (conocer)</th></tr>
+        <tr><td>Je / J'</td><td class="f">fais</td><td class="f">viens</td><td class="f">connais</td></tr>
+        <tr><td>Tu</td><td class="f">fais</td><td class="f">viens</td><td class="f">connais</td></tr>
+        <tr><td>Il / Elle</td><td class="f">fait</td><td class="f">vient</td><td class="f">connaît</td></tr>
+        <tr><td>Nous</td><td class="f">faisons</td><td class="f">venons</td><td class="f">connaissons</td></tr>
+        <tr><td>Vous</td><td class="f">faites</td><td class="f">venez</td><td class="f">connaissez</td></tr>
+        <tr><td>Ils / Elles</td><td class="f">font</td><td class="f">viennent</td><td class="f">connaissent</td></tr>
+      </table>
+      <div class="g-alert"><strong>Connaître</strong> = conocer a alguien / conocer un lugar. <strong>Savoir</strong> = saber hacer algo (≠ connaître).</div>
+    </div>
+
+    <!-- 8. FÉMININ DES NATIONALITÉS -->
+    <div class="g-section">
+      <div class="g-title">8. Féminin des nationalités</div>
+      <div class="g-subtitle">Règles de formation + exceptions principales</div>
+      <div class="g-rule">
+        <strong>Règle générale</strong> — ajouter <em>-e</em> au masculin :<br>
+        <span class="ex">français → française &nbsp;·&nbsp; espagnol → espagnole &nbsp;·&nbsp; allemand → allemande</span>
+      </div>
+      <div class="g-rule">
+        <strong>Déjà terminés en -e</strong> — aucun changement :<br>
+        <span class="ex">belge → belge &nbsp;·&nbsp; suisse → suisse &nbsp;·&nbsp; britannique → britannique</span>
+      </div>
+      <div class="g-rule">
+        <strong>-ien → -ienne</strong> (doublement du N) :<br>
+        <span class="ex">italien → italienne &nbsp;·&nbsp; canadien → canadienne &nbsp;·&nbsp; brésilien → brésilienne</span>
+      </div>
+      <div class="g-rule">
+        <strong>-ois / -ais → -oise / -aise</strong> :<br>
+        <span class="ex">suédois → suédoise &nbsp;·&nbsp; français → française &nbsp;·&nbsp; japonais → japonaise</span>
+      </div>
+      <div class="g-rule">
+        <strong>Irréguliers</strong> — à mémoriser :<br>
+        <span class="ex">turc → turque &nbsp;·&nbsp; grec → grecque &nbsp;·&nbsp; blanc → blanche</span>
+      </div>
+    </div>
+
+  </div><!-- /grammar-wrap -->
+</div><!-- /pane-grammar -->
+
+
+<script>
+/* ================================================================
+   BANQUE DE QUESTIONS — D1-A  (65 questions)
+   Thèmes : Être · Avoir · S'appeler · Articles · C'est/Ce sont
+            Interrogation · Faire · Venir · Connaître · Nationalités
+================================================================ */
+const BANK = [
+
+  // ── ÊTRE (8) ─────────────────────────────────────────────────
+  { topic:"Être", q:"Complétez : « Je ___ diplomate. »", tr:"Completa: «Yo ___ diplomático/a.»",
+    opts:["suis","es","est","êtes"], ans:0,
+    xp:"«Je» → être = «suis». / «Je» → être = «suis»." },
+
+  { topic:"Être", q:"Complétez : « Tu ___ français ? »", tr:"Completa: «¿Tú ___ francés?»",
+    opts:["suis","es","est","êtes"], ans:1,
+    xp:"«Tu» → être = «es». / «Tu» → être = «es»." },
+
+  { topic:"Être", q:"Complétez : « Elle ___ attachée culturelle. »", tr:"Completa: «Ella ___ agregada cultural.»",
+    opts:["suis","sommes","est","sont"], ans:2,
+    xp:"«Il/Elle/On» → être = «est». / «Il/Elle/On» → être = «est»." },
+
+  { topic:"Être", q:"Complétez : « Nous ___ en réunion. »", tr:"Completa: «Nosotros ___ en reunión.»",
+    opts:["êtes","sommes","sont","est"], ans:1,
+    xp:"«Nous» → être = «sommes». / «Nous» → être = «sommes»." },
+
+  { topic:"Être", q:"Complétez : « Vous ___ Monsieur Delorme ? »", tr:"Completa: «¿Usted ___ el señor Delorme?»",
+    opts:["es","êtes","est","sommes"], ans:1,
+    xp:"«Vous» → être = «êtes». / «Vous» → être = «êtes»." },
+
+  { topic:"Être", q:"Complétez : « Ils ___ délégués à l'ONU. »", tr:"Completa: «Ellos ___ delegados en la ONU.»",
+    opts:["est","êtes","sont","sommes"], ans:2,
+    xp:"«Ils/Elles» → être = «sont». / «Ils/Elles» → être = «sont»." },
+
+  { topic:"Être", q:"Complétez : « La conférence ___ au niveau quatre. »", tr:"Completa: «La conferencia ___ en el cuarto nivel.»",
+    opts:["suis","es","est","sont"], ans:2,
+    xp:"«La conférence» est un sujet singulier → «est». / «La conférence» es singular → «est»." },
+
+  { topic:"Être", q:"Complétez : « Marion et moi, nous ___ belges. »", tr:"Completa: «Marion y yo, nosotros ___ belgas.»",
+    opts:["sont","sommes","êtes","est"], ans:1,
+    xp:"«Marion et moi» = «nous» → «sommes». / «Marion et moi» equivale a «nous» → «sommes»." },
+
+  // ── AVOIR (7) ────────────────────────────────────────────────
+  { topic:"Avoir", q:"Complétez : « J'___ un badge d'entrée. »", tr:"Completa: «Yo ___ una credencial de entrada.»",
+    opts:["as","ai","a","avez"], ans:1,
+    xp:"«Je/J'» → avoir = «ai». / «Je/J'» → avoir = «ai»." },
+
+  { topic:"Avoir", q:"Complétez : « Tu ___ une pièce d'identité ? »", tr:"Completa: «¿Tú ___ un documento de identidad?»",
+    opts:["ai","a","as","avons"], ans:2,
+    xp:"«Tu» → avoir = «as». / «Tu» → avoir = «as»." },
+
+  { topic:"Avoir", q:"Complétez : « Il ___ un passeport français. »", tr:"Completa: «Él ___ un pasaporte francés.»",
+    opts:["ai","avons","as","a"], ans:3,
+    xp:"«Il/Elle/On» → avoir = «a». / «Il/Elle/On» → avoir = «a»." },
+
+  { topic:"Avoir", q:"Complétez : « Nous ___ une réunion à 14h. »", tr:"Completa: «Nosotros ___ una reunión a las 14h.»",
+    opts:["ont","avez","avons","a"], ans:2,
+    xp:"«Nous» → avoir = «avons». / «Nous» → avoir = «avons»." },
+
+  { topic:"Avoir", q:"Complétez : « Vous ___ un rendez-vous à 10h ? »", tr:"Completa: «¿Usted ___ una cita a las 10h?»",
+    opts:["avons","avez","ont","ai"], ans:1,
+    xp:"«Vous» → avoir = «avez». / «Vous» → avoir = «avez»." },
+
+  { topic:"Avoir", q:"Complétez : « Elles ___ des collègues sympathiques. »", tr:"Completa: «Ellas ___ colegas simpáticos.»",
+    opts:["a","avez","avons","ont"], ans:3,
+    xp:"«Ils/Elles» → avoir = «ont». / «Ils/Elles» → avoir = «ont»." },
+
+  { topic:"Avoir", q:"Complétez : « La délégation ___ un chef de mission. »", tr:"Completa: «La delegación ___ un jefe de misión.»",
+    opts:["ont","avons","a","avez"], ans:2,
+    xp:"«La délégation» est singulier, 3e personne → «a». / «La délégation» es singular, 3a persona → «a»." },
+
+  // ── S'APPELER (5) ────────────────────────────────────────────
+  { topic:"S'appeler", q:"Complétez : « Je m'___ Marion Delorme. »", tr:"Completa: «Me ___ Marion Delorme.»",
+    opts:["appele","appelle","appelons","appelez"], ans:1,
+    xp:"«Je m'appelle» — le L se double aux formes je/tu/il/ils. / «Je m'appelle» — la L se dobla en je/tu/il/ils." },
+
+  { topic:"S'appeler", q:"Complétez : « Tu t'___ comment ? »", tr:"Completa: «¿Cómo te ___?»",
+    opts:["appele","appelons","appelles","appelez"], ans:2,
+    xp:"«Tu t'appelles» — le L se double. / «Tu t'appelles» — la L se dobla." },
+
+  { topic:"S'appeler", q:"Complétez : « Il s'___ Paul Richter. »", tr:"Completa: «Él se ___ Paul Richter.»",
+    opts:["appele","appelle","appelons","appellent"], ans:1,
+    xp:"«Il s'appelle» — le L se double. / «Il s'appelle» — la L se dobla." },
+
+  { topic:"S'appeler", q:"Complétez : « Nous nous ___ les délégués français. »", tr:"Completa: «Nosotros nos ___ los delegados franceses.»",
+    opts:["appellons","appelons","appelle","appellent"], ans:1,
+    xp:"«Nous nous appelons» — un seul L pour nous/vous. / «Nous nous appelons» — una sola L para nous/vous." },
+
+  { topic:"S'appeler", q:"Complétez : « Ils s'___ les membres du comité. »", tr:"Completa: «Ellos se ___ los miembros del comité.»",
+    opts:["appele","appelle","appellent","appelons"], ans:2,
+    xp:"«Ils s'appellent» — le L se double. / «Ils s'appellent» — la L se dobla." },
+
+  // ── ARTICLES (10) ────────────────────────────────────────────
+  { topic:"Articles", q:"Choisissez l'article : « C'est ___ agent d'accueil. »", tr:"Elige el artículo: «Es ___ agente de recepción.»",
+    opts:["le","un","la","des"], ans:1,
+    xp:"On présente quelqu'un pour la première fois → article indéfini «un» (masculin). / Se presenta a alguien por primera vez → artículo indefinido «un» (masculino)." },
+
+  { topic:"Articles", q:"Choisissez l'article : « Voici ___ conférence internationale. »", tr:"Elige: «Aquí hay ___ conferencia internacional.»",
+    opts:["le","un","une","des"], ans:2,
+    xp:"«Conférence» est féminin, première mention → article indéfini «une». / «Conférence» es femenino, primera mención → artículo indefinido «une»." },
+
+  { topic:"Articles", q:"Choisissez l'article : « Je connais ___ directeur de l'ONU. »", tr:"Elige: «Conozco ___ director de la ONU.»",
+    opts:["un","des","le","la"], ans:2,
+    xp:"Il y a un seul directeur — c'est quelqu'un de spécifique → article défini «le». / Hay un solo director — es específico → artículo definido «le»." },
+
+  { topic:"Articles", q:"Choisissez l'article : « Où est ___ salle de conférences ? »", tr:"Elige: «¿Dónde está ___ sala de conferencias?»",
+    opts:["une","le","la","l'"], ans:2,
+    xp:"«Salle» est féminin et on parle d'une salle précise → article défini «la». / «Salle» es femenino y se habla de una sala precisa → artículo definido «la»." },
+
+  { topic:"Articles", q:"Choisissez l'article : « Elle travaille à ___ ambassade de France. »", tr:"Elige: «Ella trabaja en ___ embajada de Francia.»",
+    opts:["la","le","l'","une"], ans:2,
+    xp:"«Ambassade» commence par une voyelle → élision : «l'». / «Ambassade» empieza con vocal → elisión: «l'»." },
+
+  { topic:"Articles", q:"Choisissez l'article : « Ce sont ___ représentants des États membres. »", tr:"Elige: «Son ___ representantes de los Estados miembros.»",
+    opts:["le","la","un","les"], ans:3,
+    xp:"Pluriel défini (on sait de qui on parle) → «les». / Plural definido (se sabe de quiénes se habla) → «les»." },
+
+  { topic:"Articles", q:"Choisissez l'article : « Il y a ___ délégués dans la salle. »", tr:"Elige: «Hay ___ delegados en la sala.»",
+    opts:["les","des","un","la"], ans:1,
+    xp:"Des délégués non spécifiques, première mention au pluriel → article indéfini «des». / Delegados no específicos, primera mención en plural → artículo indefinido «des»." },
+
+  { topic:"Articles", q:"Choisissez l'article : « Nous visitons ___ Parlement européen. »", tr:"Elige: «Visitamos ___ Parlamento Europeo.»",
+    opts:["un","le","la","des"], ans:1,
+    xp:"Il n'existe qu'un Parlement européen — spécifique et masculin → «le». / Solo hay un Parlamento Europeo — específico y masculino → «le»." },
+
+  { topic:"Articles", q:"Choisissez l'article : « J'ai ___ passeport belge. »", tr:"Elige: «Tengo ___ pasaporte belga.»",
+    opts:["le","la","un","des"], ans:2,
+    xp:"Première mention → article indéfini masculin «un». / Primera mención → artículo indefinido masculino «un»." },
+
+  { topic:"Articles", q:"Choisissez l'article : « ___ délégation arrive demain. »", tr:"Elige: «___ delegación llega mañana.»",
+    opts:["Un","Une","La","Des"], ans:2,
+    xp:"Délégation spécifique (connue dans le contexte), féminin → «La». / Delegación específica (conocida en el contexto), femenino → «La»." },
+
+  // ── C'EST / CE SONT (5) ──────────────────────────────────────
+  { topic:"C'est / Ce sont", q:"Complétez : « ___ Monsieur Delorme, notre nouveau collègue. »", tr:"Completa: «___ el señor Delorme, nuestro nuevo colega.»",
+    opts:["Il est","C'est","Ce sont","Elle est"], ans:1,
+    xp:"Pour présenter quelqu'un avec article → «C'est». / Para presentar a alguien con artículo → «C'est»." },
+
+  { topic:"C'est / Ce sont", q:"Complétez : « ___ des diplomates européens. »", tr:"Completa: «___ diplomáticos europeos.»",
+    opts:["C'est","Il est","Ce sont","Ils sont"], ans:2,
+    xp:"«Des diplomates» est pluriel → «Ce sont». / «Des diplomates» es plural → «Ce sont»." },
+
+  { topic:"C'est / Ce sont", q:"Complétez : « Qui est cet homme ? — ___ le chef de délégation. »", tr:"Completa: «¿Quién es ese hombre? — ___ el jefe de delegación.»",
+    opts:["Il est","Ce sont","C'est","Ils sont"], ans:2,
+    xp:"Singulier avec article défini «le» → «C'est». / Singular con artículo definido «le» → «C'est»." },
+
+  { topic:"C'est / Ce sont", q:"Choisissez la phrase correcte pour présenter une profession.", tr:"Elige la oración correcta para presentar una profesión.",
+    opts:["C'est journaliste.","Elle est une journaliste.","C'est une journaliste.","Ce sont journaliste."], ans:2,
+    xp:"«C'est» exige toujours un article : «C'est une journaliste.» / «C'est» siempre requiere artículo: «C'est une journaliste.»" },
+
+  { topic:"C'est / Ce sont", q:"Complétez : « Voici les participants. ___ des fonctionnaires de l'ONU. »", tr:"Completa: «Aquí están los participantes. ___ funcionarios de la ONU.»",
+    opts:["C'est","Il est","Ce sont","Vous êtes"], ans:2,
+    xp:"«Des fonctionnaires» est pluriel → «Ce sont». / «Des fonctionnaires» es plural → «Ce sont»." },
+
+  // ── INTERROGATION (8) ────────────────────────────────────────
+  { topic:"Interrogation", q:"Complétez : « ___ habitez-vous ? — À Bruxelles. »", tr:"Completa: «¿___ vive usted? — En Bruselas.»",
+    opts:["Quand","Comment","Où","Qui"], ans:2,
+    xp:"On demande un lieu → «Où». / Se pregunta por un lugar → «Où»." },
+
+  { topic:"Interrogation", q:"Complétez : « ___ vous appelez-vous ? — Je m'appelle Martin. »", tr:"Completa: «¿___ se llama usted? — Me llamo Martín.»",
+    opts:["Où","Comment","Quand","Qu'est-ce que"], ans:1,
+    xp:"On demande le nom ou la manière → «Comment». / Se pregunta el nombre o el modo → «Comment»." },
+
+  { topic:"Interrogation", q:"Complétez : « ___ arrivez-vous ? — Lundi prochain. »", tr:"Completa: «¿___ llega usted? — El próximo lunes.»",
+    opts:["Où","Comment","Quand","Qui"], ans:2,
+    xp:"On demande un moment dans le temps → «Quand». / Se pregunta un momento en el tiempo → «Quand»." },
+
+  { topic:"Interrogation", q:"Complétez : « ___ vous faites dans la vie ? — Je suis diplomate. »", tr:"Completa: «¿___ hace usted en la vida? — Soy diplomático.»",
+    opts:["Qui","Où","Quand","Qu'est-ce que"], ans:3,
+    xp:"On demande une activité (une chose) → «Qu'est-ce que». / Se pregunta por una actividad (una cosa) → «Qu'est-ce que»." },
+
+  { topic:"Interrogation", q:"Complétez : « ___ est la directrice ? — C'est Madame Moreau. »", tr:"Completa: «¿___ es la directora? — Es la señora Moreau.»",
+    opts:["Qu'est-ce que","Où","Qui","Quand"], ans:2,
+    xp:"On demande une personne → «Qui». / Se pregunta por una persona → «Qui»." },
+
+  { topic:"Interrogation", q:"Complétez : « ___ venez-vous ? — D'Espagne. »", tr:"Completa: «¿___ viene usted? — De España.»",
+    opts:["Où","D'où","Comment","Quand"], ans:1,
+    xp:"On demande l'origine → «D'où». / Se pregunta el origen → «D'où»." },
+
+  { topic:"Interrogation", q:"Quelle question correspond à : « Oui, je parle français. »", tr:"¿Qué pregunta corresponde a «Sí, hablo francés»?",
+    opts:["Où parlez-vous ?","Est-ce que vous parlez français ?","Comment parlez-vous ?","Qui parle français ?"], ans:1,
+    xp:"«Est-ce que» introduit une question fermée (réponse oui/non). / «Est-ce que» introduce una pregunta cerrada (respuesta sí/no)." },
+
+  { topic:"Interrogation", q:"Complétez : « ___ il y a dans la salle ? — Des délégués et des interprètes. »", tr:"Completa: «¿___ hay en la sala? — Delegados e intérpretes.»",
+    opts:["Qui est-ce qui","Qu'est-ce qu'","Où","Quand"], ans:1,
+    xp:"On demande des choses (objet du verbe) → «Qu'est-ce qu'» (devant voyelle). / Se pregunta por cosas (objeto del verbo) → «Qu'est-ce qu'» (antes de vocal)." },
+
+  // ── FAIRE (5) ────────────────────────────────────────────────
+  { topic:"Faire", q:"Complétez : « Qu'est-ce que tu ___ ce soir ? »", tr:"Completa: «¿Qué ___ esta noche?»",
+    opts:["fait","faites","fais","faisons"], ans:2,
+    xp:"«Tu» → faire = «fais». / «Tu» → faire = «fais»." },
+
+  { topic:"Faire", q:"Complétez : « Elle ___ des études de droit à Genève. »", tr:"Completa: «Ella ___ estudios de derecho en Ginebra.»",
+    opts:["fais","faisons","faites","fait"], ans:3,
+    xp:"«Il/Elle» → faire = «fait». / «Il/Elle» → faire = «fait»." },
+
+  { topic:"Faire", q:"Complétez : « Vous ___ quoi dans la vie ? »", tr:"Completa: «¿Qué ___ usted en la vida?»",
+    opts:["fais","fait","faites","font"], ans:2,
+    xp:"«Vous» → faire = «faites». / «Vous» → faire = «faites»." },
+
+  { topic:"Faire", q:"Complétez : « Ils ___ un voyage à Stockholm. »", tr:"Completa: «Ellos ___ un viaje a Estocolmo.»",
+    opts:["fait","faites","faisons","font"], ans:3,
+    xp:"«Ils/Elles» → faire = «font». / «Ils/Elles» → faire = «font»." },
+
+  { topic:"Faire", q:"Complétez : « Nous ___ une pause de 15 minutes. »", tr:"Completa: «Nosotros ___ una pausa de 15 minutos.»",
+    opts:["font","faites","faisons","fait"], ans:2,
+    xp:"«Nous» → faire = «faisons». / «Nous» → faire = «faisons»." },
+
+  // ── VENIR (5) ────────────────────────────────────────────────
+  { topic:"Venir", q:"Complétez : « Je ___ de Mexico. »", tr:"Completa: «Yo ___ de México.»",
+    opts:["vient","venons","viens","venez"], ans:2,
+    xp:"«Je» → venir = «viens». / «Je» → venir = «viens»." },
+
+  { topic:"Venir", q:"Complétez : « Il ___ du Parlement européen. »", tr:"Completa: «Él ___ del Parlamento Europeo.»",
+    opts:["viens","venons","vient","viennent"], ans:2,
+    xp:"«Il/Elle» → venir = «vient». / «Il/Elle» → venir = «vient»." },
+
+  { topic:"Venir", q:"Complétez : « Nous ___ d'Athènes. »", tr:"Completa: «Nosotros ___ de Atenas.»",
+    opts:["viennent","venez","venons","vient"], ans:2,
+    xp:"«Nous» → venir = «venons». / «Nous» → venir = «venons»." },
+
+  { topic:"Venir", q:"Complétez : « Elles ___ de la réunion. »", tr:"Completa: «Ellas ___ de la reunión.»",
+    opts:["vient","venez","venons","viennent"], ans:3,
+    xp:"«Ils/Elles» → venir = «viennent». / «Ils/Elles» → venir = «viennent»." },
+
+  { topic:"Venir", q:"Complétez : « D'où tu ___ ? — De Varsovie. »", tr:"Completa: «¿De dónde ___ tú? — De Varsovia.»",
+    opts:["vient","viens","venons","viennent"], ans:1,
+    xp:"«Tu» → venir = «viens». / «Tu» → venir = «viens»." },
+
+  // ── CONNAÎTRE (4) ────────────────────────────────────────────
+  { topic:"Connaître", q:"Complétez : « Je ___ bien Bruxelles. »", tr:"Completa: «Yo ___ bien Bruselas.»",
+    opts:["connaît","connaissons","connais","connaissez"], ans:2,
+    xp:"«Je» → connaître = «connais». / «Je» → connaître = «connais»." },
+
+  { topic:"Connaître", q:"Complétez : « Tu ___ Madame Fontaine ? »", tr:"Completa: «¿Tú ___ a la señora Fontaine?»",
+    opts:["connaît","connais","connaissons","connaissent"], ans:1,
+    xp:"«Tu» → connaître = «connais». / «Tu» → connaître = «connais»." },
+
+  { topic:"Connaître", q:"Complétez : « Elle ___ tous les délégués. »", tr:"Completa: «Ella ___ a todos los delegados.»",
+    opts:["connais","connaissons","connaît","connaissent"], ans:2,
+    xp:"«Il/Elle» → connaître = «connaît». / «Il/Elle» → connaître = «connaît»." },
+
+  { topic:"Connaître", q:"Complétez : « Nous ___ les institutions européennes. »", tr:"Completa: «Nosotros ___ las instituciones europeas.»",
+    opts:["connaît","connaissons","connaissez","connaissent"], ans:1,
+    xp:"«Nous» → connaître = «connaissons». / «Nous» → connaître = «connaissons»." },
+
+  // ── NATIONALITÉS — FÉMININ (10) ──────────────────────────────
+  { topic:"Nationalités", q:"Il est français → Elle est ___ ?", tr:"Él es francés → ¿Ella es ___?",
+    opts:["français","françaisse","française","françoise"], ans:2,
+    xp:"-ais → -aise au féminin : français → française. / -ais → -aise en femenino: français → française." },
+
+  { topic:"Nationalités", q:"Il est espagnol → Elle est ___ ?", tr:"Él es español → ¿Ella es ___?",
+    opts:["espagnole","espagnola","espagnolle","espagnol"], ans:0,
+    xp:"Consonne finale + -e : espagnol → espagnole. / Consonante final + -e: espagnol → espagnole." },
+
+  { topic:"Nationalités", q:"Il est belge → Elle est ___ ?", tr:"Él es belga → ¿Ella es ___?",
+    opts:["belgue","belgée","belge","belgienne"], ans:2,
+    xp:"Adjectifs déjà terminés en -e : pas de changement → belge → belge. / Adjetivos ya terminados en -e: sin cambio → belge → belge." },
+
+  { topic:"Nationalités", q:"Il est allemand → Elle est ___ ?", tr:"Él es alemán → ¿Ella es ___?",
+    opts:["allemands","allemannd","allemand","allemande"], ans:3,
+    xp:"Consonne -d + -e : allemand → allemande. / Consonante -d + -e: allemand → allemande." },
+
+  { topic:"Nationalités", q:"Il est italien → Elle est ___ ?", tr:"Él es italiano → ¿Ella es ___?",
+    opts:["italiene","italienne","italiane","italien"], ans:1,
+    xp:"-ien → -ienne (doublement du N) : italien → italienne. / -ien → -ienne (doble N): italien → italienne." },
+
+  { topic:"Nationalités", q:"Il est turc → Elle est ___ ?", tr:"Él es turco → ¿Ella es ___?",
+    opts:["turce","turcque","turque","turkie"], ans:2,
+    xp:"Irrégulier : turc → turque. À mémoriser ! / Irregular: turc → turque. ¡Hay que memorizarlo!" },
+
+  { topic:"Nationalités", q:"Il est grec → Elle est ___ ?", tr:"Él es griego → ¿Ella es ___?",
+    opts:["grèce","greque","greke","grecque"], ans:3,
+    xp:"Irrégulier : grec → grecque. / Irregular: grec → grecque." },
+
+  { topic:"Nationalités", q:"Il est suédois → Elle est ___ ?", tr:"Él es sueco → ¿Ella es ___?",
+    opts:["suédois","suédoisse","suédoise","suédoize"], ans:2,
+    xp:"-ois → -oise : suédois → suédoise. / -ois → -oise: suédois → suédoise." },
+
+  { topic:"Nationalités", q:"Il est britannique → Elle est ___ ?", tr:"Él es británico → ¿Ella es ___?",
+    opts:["britanniqu","britanniques","britannia","britannique"], ans:3,
+    xp:"Adjectifs en -ique : même forme au masculin et féminin → britannique → britannique. / Adjetivos en -ique: misma forma en masculino y femenino." },
+
+  { topic:"Nationalités", q:"Il est canadien → Elle est ___ ?", tr:"Él es canadiense → ¿Ella es ___?",
+    opts:["canadiene","canadien","canadéenne","canadienne"], ans:3,
+    xp:"-ien → -ienne (doublement du N) : canadien → canadienne. / -ien → -ienne (doble N): canadien → canadienne." },
+
+  // ── QUESTIONS MIXTES (5) ─────────────────────────────────────
+  { topic:"Mixte", q:"Choisissez la phrase grammaticalement correcte :", tr:"Elige la oración gramaticalmente correcta:",
+    opts:["C'est journaliste italienne.","Elle est une journaliste.","C'est une journaliste italienne.","Ce sont journaliste italienne."], ans:2,
+    xp:"Avec «c'est», l'article est obligatoire. «Italienne» est bien le féminin d'«italien». / Con «c'est», el artículo es obligatorio. «Italienne» es el femenino correcto de «italien»." },
+
+  { topic:"Mixte", q:"Quelle phrase est correcte ?", tr:"¿Qué oración es correcta?",
+    opts:["Je ai un badge.","J'ai une badge.","J'ai un badge.","J'as un badge."], ans:2,
+    xp:"«J'ai» (élision de je + ai) + «un» (masculin) + «badge». / «J'ai» (elisión de je + ai) + «un» (masculino) + «badge»." },
+
+  { topic:"Mixte", q:"Complétez : « ___ vous êtes ? — Je suis interprète. »", tr:"Completa: «¿___ es usted? — Soy intérprete.»",
+    opts:["Où","Quand","Qui","Comment"], ans:3,
+    xp:"La réponse donne un rôle/une profession → «Comment» (qui correspond ici à «quién» en es contexte identitaire). / La respuesta da un rol/profesión → «Comment»." },
+
+  { topic:"Mixte", q:"Complétez : « Il ___ de Vienne et il ___ l'Autriche très bien. »", tr:"Completa: «Él ___ de Viena y ___ Austria muy bien.»",
+    opts:["vient / connaît","vient / connaîs","viens / connaît","vient / connaîts"], ans:0,
+    xp:"«Il» → venir = «vient» ; «il» → connaître = «connaît». / «Il» → venir = «vient» ; «il» → connaître = «connaît»." },
+
+  { topic:"Mixte", q:"Complétez : « ___ sont ces personnes ? — Ce sont des attachés de presse. »", tr:"Completa: «¿___ son estas personas? — Son attachés de prensa.»",
+    opts:["Comment","Quand","Qui","Qu'est-ce que"], ans:2,
+    xp:"On demande l'identité de personnes → «Qui». / Se pregunta la identidad de personas → «Qui»." }
+
+];
+
+/* ================================================================
+   LOGIQUE
+================================================================ */
+let session = [], idx = 0, score = 0, answered = false;
+
+function shuffle(a) {
+  const b = [...a];
+  for (let i = b.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [b[i], b[j]] = [b[j], b[i]];
+  }
+  return b;
+}
+
+function startSession() {
+  session  = shuffle(BANK).slice(0, 10);
+  idx      = 0;
+  score    = 0;
+  answered = false;
+
+  document.getElementById('score-screen').style.display = 'none';
+  document.getElementById('quiz-screen').style.display  = 'flex';
+  document.getElementById('quiz-screen').style.flexDirection = 'column';
+
+  showQuestion();
+}
+
+function showQuestion() {
+  const q = session[idx];
+  answered = false;
+
+  // Progress
+  document.getElementById('prog-text').textContent  = `Question ${idx + 1} / 10`;
+  document.getElementById('score-live').textContent  = `Score : ${score}`;
+  document.getElementById('prog-fill').style.width   = `${(idx / 10) * 100}%`;
+
+  // Topic & text
+  document.getElementById('topic-tag').textContent = q.topic;
+  document.getElementById('q-text').textContent    = q.q;
+  document.getElementById('q-tr').textContent      = q.tr;
+
+  // Options (shuffle keeping correct flag)
+  const opts = shuffle(q.opts.map((t, i) => ({ t, ok: i === q.ans })));
+  const cont = document.getElementById('options');
+  cont.innerHTML = '';
+  opts.forEach(o => {
+    const btn = document.createElement('button');
+    btn.className         = 'opt-btn';
+    btn.textContent       = o.t;
+    btn.dataset.correct   = o.ok;
+    btn.addEventListener('click', () => handleAnswer(btn, q));
+    cont.appendChild(btn);
+  });
+
+  // Reset feedback & next btn
+  const fb = document.getElementById('feedback');
+  fb.style.display = 'none';
+  fb.className     = 'feedback';
+  document.getElementById('btn-next').style.display = 'none';
+}
+
+function handleAnswer(sel, q) {
+  if (answered) return;
+  answered = true;
+
+  const ok = sel.dataset.correct === 'true';
+  if (ok) score++;
+
+  // Color all buttons
+  document.querySelectorAll('.opt-btn').forEach(b => {
+    b.disabled = true;
+    if (b.dataset.correct === 'true') b.classList.add('correct');
+    else if (b === sel && !ok)        b.classList.add('wrong');
+  });
+
+  // Feedback
+  const fb = document.getElementById('feedback');
+  fb.style.display = 'block';
+  fb.className     = 'feedback ' + (ok ? 'correct' : 'wrong');
+
+  document.getElementById('fb-head').textContent = ok
+    ? '✓ Correct !'
+    : `✗ Incorrect — La bonne réponse est : ${q.opts[q.ans]}`;
+  document.getElementById('fb-body').textContent = q.xp;
+
+  document.getElementById('score-live').textContent = `Score : ${score}`;
+
+  const nb = document.getElementById('btn-next');
+  nb.style.display = 'block';
+  nb.textContent   = idx < 9 ? 'Question suivante →' : 'Voir le résultat →';
+}
+
+function nextQuestion() {
+  idx++;
+  if (idx < 10) {
+    showQuestion();
+  } else {
+    showScore();
+  }
+}
+
+function showScore() {
+  document.getElementById('quiz-screen').style.display  = 'none';
+  document.getElementById('score-screen').style.display = 'flex';
+
+  document.getElementById('sc-num').textContent = score;
+  document.getElementById('sc-pct').textContent = `${score * 10} %`;
+
+  const msgs = [
+    [10, '🏆 Parfait ! Félicitations !'],
+    [8,  '⭐ Excellent ! Bravo !'],
+    [6,  '👍 Bien ! Continuez à réviser.'],
+    [4,  '📚 Pas mal. Révisez encore les points difficiles.'],
+    [0,  '💪 Continuez ! La pratique paie toujours.']
+  ];
+  document.getElementById('sc-msg').textContent =
+    (msgs.find(([min]) => score >= min) || msgs[msgs.length - 1])[1];
+}
+
+function restart() {
+  switchTab('quiz');
+  startSession();
+}
+
+function switchTab(tab) {
+  ['quiz','grammar'].forEach(t => {
+    document.getElementById('pane-' + t).classList.toggle('active', t === tab);
+    document.getElementById('tab-btn-' + t).classList.toggle('active', t === tab);
+  });
+}
+
+function commencer() {
+  document.getElementById('cover').classList.add('hidden');
+  startSession();
+}
+
+// ── Init: show cover first ────────────────────────────────────────
+// (session starts only when user clicks Commencer)
+</script>
+</body>
+</html>
